@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{% block theme %}daylight{% endblock %}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="{% block theme_color %}#F7F7F5{% endblock %}" />
+  <title>{% block title %}LitterWatch V3{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg" />
+  <link rel="stylesheet" href="/static/css/tokens.css" />
+  {% block head_extra %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+  <a class="skip-link" href="#mainContent">Skip to content</a>
+  {% block body %}{% endblock %}
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script>
+    window.LW_CONFIG = {
+      defaultPolygon: {{ default_polygon | tojson }},
+      retentionDays: {{ retention_days | tojson }},
+      activeView: {{ active_view | tojson }}
+    };
+  </script>
+  <script src="/static/js/sse-client.js"></script>
+  <script src="/static/js/zone-editor.js"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

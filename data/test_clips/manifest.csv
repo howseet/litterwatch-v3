@@ -1,0 +1,13 @@
+clip_id,filepath,expected_label,scenario,lighting,zone_override
+R01,real_cctv/real_cctv_1.mp4,littering,cctv_corridor_bag_drop,bright,"[[0.10,0.45],[0.90,0.45],[0.95,0.98],[0.05,0.98]]"
+R02,real_cctv/real_cctv_2.mp4,littering,cctv_plaza_bin_bag_drop,bright,"[[0.10,0.05],[0.90,0.05],[0.90,0.95],[0.10,0.95]]"
+R03,real_cctv/real_cctv_3.mp4,littering,cctv_plaza_briefcase_drop,bright,"[[0.10,0.05],[0.90,0.05],[0.90,0.95],[0.10,0.95]]"
+R04,real_cctv/real_cctv_4.mp4,littering,cctv_cabinet_bag_drop,bright,"[[0.10,0.10],[0.90,0.10],[0.90,0.98],[0.10,0.98]]"
+RN01,real_cctv/real_cctv_neg_walk_1.mp4,non_littering,cctv_corridor_walk_past,bright,"[[0.10,0.45],[0.90,0.45],[0.95,0.98],[0.05,0.98]]"
+GP01,generated/gen_pos_cloth_drop.mp4,littering,drop_cloth_exit,bright,
+GP02,generated/gen_pos_dumbbell_drop.mp4,littering,drop_dumbbell_linger,bright,
+GP03,generated/gen_pos_bottle_drop.mp4,littering,drop_bottle_exit,bright,
+GN01,generated/gen_neg_fire_extinguisher_walk.mp4,non_littering,fire_extinguisher_walk_past,bright,
+GN02,generated/gen_neg_hold_bottle_walk.mp4,non_littering,hold_bottle_walk,bright,
+GN03,generated/gen_neg_set_down_pickup.mp4,non_littering,set_down_pickup,bright,
+GN04,generated/gen_neg_lighting_shadow.mp4,non_littering,lighting_flicker_shadow,dim,

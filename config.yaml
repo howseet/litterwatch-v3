@@ -1,0 +1,96 @@
+location_name: Desa Mentari Hotspot 1
+database_url: sqlite:///data/litterwatch_v3.db
+camera:
+  source: '0'
+  target_fps: 15.0
+  frame_width: 1280
+  frame_height: 720
+  inference_stride: 2
+detection:
+  detector_profile: edge_lite
+  pose_model_path: models/yolo11n-pose.pt
+  object_model_path: models/yolo11n.pt
+  open_vocab_model_path: models/yoloe-11s-seg.pt
+  open_vocab_litter_classes:
+  - plastic bottle
+  - drink can
+  - disposable cup
+  - plastic bag
+  - food wrapper
+  - tissue paper
+  - cardboard box
+  - trash bag
+  open_vocab_distractor_classes:
+  - fire extinguisher
+  - trash bin
+  - chair
+  - table
+  - backpack
+  custom_litter_model_path: null
+  device: auto
+  conf_threshold: 0.25
+  person_conf_threshold: 0.35
+  custom_conf_threshold: 0.25
+  imgsz: 640
+  litter_class_names:
+  - bottle
+  - cup
+  - wine glass
+  - bowl
+  - backpack
+  - handbag
+  - suitcase
+  - banana
+  - apple
+  - sandwich
+  - orange
+  - book
+  clahe_low_light: false
+  low_light_luma_threshold: 75.0
+  enable_small_drop_patch: true
+  patch_diff_threshold: 18.0
+  patch_min_area_px: 120
+  patch_max_area_px: 180000
+  patch_min_edge_delta: 16.0
+  patch_min_confirm_frames: 2
+  show_pose_skeleton: true
+  show_debug_zones: false
+rules:
+  hotspot_polygon:
+  - - 0.15
+    - 0.45
+  - - 0.85
+    - 0.45
+  - - 0.85
+    - 0.92
+  - - 0.15
+    - 0.92
+  warmup_seconds: 2.0
+  baseline_match_radius_ratio: 0.06
+  hand_link_ratio: 0.32
+  body_link_ratio: 0.22
+  release_dist_ratio: 0.24
+  stationary_seconds: 3.0
+  stationary_drift_ratio: 0.08
+  require_walk_away: false
+  walk_away_ratio: 0.65
+  trail_lookback_s: 6.0
+  dedup_radius_px: 80.0
+  dedup_cooldown_s: 300.0
+evidence:
+  pre_roll_s: 6.0
+  post_roll_s: 4.0
+  retention_days: 14
+  clips_dir: data/clips
+  snapshots_dir: data/snapshots
+alerts:
+  dry_run: true
+  cooldown_seconds: 60.0
+  outbox_dir: data/outbox
+  dashboard_base_url: http://127.0.0.1:8000
+  smtp_host: smtp.gmail.com
+  smtp_port: 587
+  smtp_user: ''
+  smtp_password: ''
+  smtp_from: ''
+  smtp_to: ''

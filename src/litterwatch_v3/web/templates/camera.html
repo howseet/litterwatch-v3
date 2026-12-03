@@ -1,0 +1,319 @@
+{% extends "base.html" %}
+{% block theme %}studio{% endblock %}
+{% block theme_color %}#0B0E12{% endblock %}
+{% block title %}LitterWatch V3 — Camera Studio{% endblock %}
+{% block body_class %}studio-body{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="/static/css/camera.css" />
+{% endblock %}
+
+{% block body %}
+<div class="studio-shell" id="studioShell">
+  <header class="studio-topbar" id="studioTopbar">
+    <div class="studio-left">
+      <a class="btn btn-secondary btn-sm" href="/" title="Return to JMB Review Dashboard">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M15 18L9 12L15 6" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Dashboard</span>
+      </a>
+      <span class="studio-divider" aria-hidden="true"></span>
+      <span class="studio-brand-mark" aria-hidden="true">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+          <path d="M5 9V6.5C5 5.67 5.67 5 6.5 5H9M15 5H17.5C18.33 5 19 5.67 19 6.5V9M19 15V17.5C19 18.33 18.33 19 17.5 19H15M9 19H6.5C5.67 19 5 18.33 5 17.5V15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+          <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.85"/>
+        </svg>
+      </span>
+      <span class="studio-title">Camera studio</span>
+      <span class="studio-location muted">{{ location_name }}</span>
+    </div>
+
+    <div class="studio-telemetry" aria-live="polite">
+      <span class="status-dot" id="studioDot" data-state="idle"></span>
+      <span id="studioStatusText">Standby</span>
+      <span class="telemetry-sep" aria-hidden="true">·</span>
+      <span class="mono" id="studioFpsText">0.0 FPS</span>
+      <span class="telemetry-sep" aria-hidden="true">·</span>
+      <span class="mono" id="studioInfText">0 ms</span>
+      <span class="telemetry-sep telemetry-device" aria-hidden="true">·</span>
+      <span class="mono telemetry-device" id="studioDeviceText">CPU</span>
+    </div>
+
+    <div class="studio-actions">
+      <button type="button" class="btn btn-secondary btn-sm" id="camEditFrameBtn" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 7h14l-2 10H7L5 7Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+          <circle cx="5" cy="7" r="2" fill="currentColor"/>
+          <circle cx="19" cy="7" r="2" fill="currentColor"/>
+          <circle cx="17" cy="17" r="2" fill="currentColor"/>
+          <circle cx="7" cy="17" r="2" fill="currentColor"/>
+        </svg>
+        <span id="camEditBtnLabel">Edit frame</span>
+        <kbd class="kbd">E</kbd>
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" id="camToggleDrawerBtn" aria-expanded="true" aria-controls="testingDrawer">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M15 4v16" stroke="currentColor" stroke-width="1.75"/>
+        </svg>
+        <span>Inspector</span>
+        <kbd class="kbd">D</kbd>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="camPresentationBtn" title="Hide controls for clean demo (Shortcut: P)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>Presentation</span>
+        <kbd class="kbd kbd-on-accent">P</kbd>
+      </button>
+    </div>
+  </header>
+
+  <main id="mainContent" class="studio-workspace">
+    <section class="studio-stage-col" aria-label="Full-bleed camera viewport">
+      <div class="zone-float-bar" id="camZoneEditBar" hidden>
+        <div class="zone-float-meta">
+          <span class="badge badge-confirmed mono" id="camPointCount">8 corners</span>
+          <span class="edit-hint">Drag corners directly · Click edge + to add · Right-click corner to delete</span>
+        </div>
+        <div class="zone-float-btns">
+          <button type="button" class="btn btn-secondary btn-sm" id="camRedrawBtn">Redraw</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="camUndoBtn">Undo</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="camResetBtn">Reset</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="camCancelZoneBtn">Cancel</button>
+          <button type="button" class="btn btn-primary btn-sm" id="camApplyZoneBtn">Apply frame</button>
+        </div>
+      </div>
+
+      <div class="studio-video-stage" id="camVideoStage">
+        <div class="video-frame-wrap" id="camFrameWrap">
+          <img id="camFeedImg" class="live-feed-img" src="/api/stream/snapshot" alt="Camera Studio live feed" />
+          <div class="stage-standby" id="camStandbyOverlay">
+            <div class="stage-standby-card">
+              <span class="standby-emblem" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                  <path d="M16 10l5-3v10l-5-3v-4Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <h1 class="standby-title">Camera standby</h1>
+              <p class="standby-sub" id="camStandbySource">Select a webcam or test clip in the Inspector dock, then start live monitoring.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="camStandbyStartBtn">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M7 5l12 7-12 7V5Z" fill="currentColor"/>
+                </svg>
+                <span>Start live monitor</span>
+              </button>
+              <div class="standby-quick-row" id="camQuickSamples"></div>
+            </div>
+          </div>
+          <svg id="camZoneSvg" class="zone-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Direct sensing frame editor"></svg>
+        </div>
+      </div>
+
+      <div class="studio-stage-footer" id="studioStageFooter">
+        <div class="studio-legend">
+          <span class="legend-item"><i class="swatch sw-person"></i>Person &amp; wrists</span>
+          <span class="legend-item"><i class="swatch sw-held"></i>Held item</span>
+          <span class="legend-item"><i class="swatch sw-timer"></i>Stationary timer</span>
+          <span class="legend-item"><i class="swatch sw-litter"></i>Littered alert</span>
+          <span class="legend-item"><i class="swatch sw-zone"></i>Sensing frame</span>
+        </div>
+        <div class="studio-shortcuts-hint muted">
+          <span><kbd class="kbd">E</kbd> Edit frame</span>
+          <span><kbd class="kbd">D</kbd> Inspector</span>
+          <span><kbd class="kbd">P</kbd> Presentation</span>
+          <span><kbd class="kbd">Esc</kbd> Exit</span>
+        </div>
+      </div>
+
+      <div class="presentation-exit-wrap">
+        <button type="button" class="btn btn-secondary btn-sm" id="camExitPresentationBtn">
+          <span>Exit presentation</span>
+          <kbd class="kbd">Esc</kbd>
+        </button>
+      </div>
+
+      <div class="studio-alert-banner" id="studioAlertBanner" role="status" aria-live="assertive" hidden>
+        <img id="studioAlertThumb" class="alert-thumb" src="/static/favicon.svg" alt="Detected item thumbnail" hidden />
+        <span class="alert-indicator" aria-hidden="true"></span>
+        <div class="alert-copy">
+          <strong id="studioAlertTitle">Littering detected</strong>
+          <span id="studioAlertMeta" class="mono"></span>
+        </div>
+        <button type="button" class="btn btn-ghost btn-xs alert-dismiss" id="camAlertDismissBtn" aria-label="Dismiss alert">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+    </section>
+
+    <aside class="testing-drawer" id="testingDrawer" aria-label="Testing and calibration inspector">
+      <!-- Pinned Transport Dock -->
+      <div class="drawer-dock">
+        <div class="drawer-head">
+          <h2>Source &amp; transport</h2>
+          <button type="button" class="btn btn-secondary btn-xs" id="camRescanBtn" title="Rescan connected cameras">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>Rescan</span>
+          </button>
+        </div>
+
+        <label class="field-label" for="camCameraSelect">Camera or test clip</label>
+        <select id="camCameraSelect" class="input-control full-w"></select>
+
+        <input type="text" id="camSourceInput" class="input-control full-w" placeholder="data/uploads/clip.mp4" hidden />
+
+        <div class="upload-row">
+          <label class="btn btn-secondary btn-sm full-w upload-trigger">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 18h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span id="camUploadLabel">Upload test video (.mp4 / .mov)</span>
+            <input type="file" id="camVideoUpload" accept=".mp4,.mov,.avi,.mkv,.webm" hidden />
+          </label>
+        </div>
+
+        <div class="transport-row">
+          <button type="button" class="btn btn-primary btn-sm" id="camStartBtn">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M7 5l12 7-12 7V5Z" fill="currentColor"/>
+            </svg>
+            <span>Start</span>
+          </button>
+          <button type="button" class="btn btn-secondary btn-sm" id="camRecalBtn" disabled>Recalibrate</button>
+          <button type="button" class="btn btn-danger-soft btn-sm" id="camStopBtn" disabled>
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>
+            </svg>
+            <span>Stop</span>
+          </button>
+        </div>
+        <p id="camErrorBanner" class="inline-alert" role="alert" hidden></p>
+      </div>
+
+      <!-- Segmented Inspector Tabs -->
+      <div class="inspector-tabs" role="tablist" aria-label="Inspector sections">
+        <button type="button" class="inspector-tab is-active" id="tabBtnCalibration" data-inspector-tab="calibration" role="tab" aria-selected="true">Calibration</button>
+        <button type="button" class="inspector-tab" id="tabBtnEvents" data-inspector-tab="events" role="tab" aria-selected="false">
+          <span>Events</span>
+          <span class="inspector-tab-count mono" id="camEventCount">0</span>
+        </button>
+      </div>
+
+      <!-- Panel A: Calibration -->
+      <div class="inspector-body" id="inspectorPanelCalibration">
+        <div class="drawer-section">
+          <div class="drawer-head">
+            <h2>Hold-to-drop vision</h2>
+            <span class="badge badge-neutral mono" id="visionSyncTag">Synced</span>
+          </div>
+
+          <label class="field-label" for="visionProfile">Detector profile</label>
+          <select id="visionProfile" class="input-control full-w">
+            <option value="edge_lite">Edge Lite (YOLO11n + Pose · Pi-ready)</option>
+            <option value="open_vocab">Open Vocab (YOLOE-11s + Pose)</option>
+          </select>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="sliderConf">Item confidence</label>
+              <span class="mono" id="valConf">0.25</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderConf" min="0.15" max="0.75" step="0.05" value="0.25" />
+          </div>
+
+          <div class="slider-row">
+            <div class="slider-label-row">
+              <label for="sliderStationary">Stationary timer</label>
+              <span class="mono" id="valStationary">3.0 s</span>
+            </div>
+            <input type="range" class="range-slider" id="sliderStationary" min="1.0" max="8.0" step="0.5" value="3.0" />
+          </div>
+
+          <div class="toggle-stack">
+            <label class="switch-row">
+              <span>Detect small dropped trash in footprint</span>
+              <input type="checkbox" class="switch-input" id="toggleDropPatch" checked />
+            </label>
+            <label class="switch-row">
+              <span>Show pose skeleton &amp; wrists</span>
+              <input type="checkbox" class="switch-input" id="togglePoseSkeleton" checked />
+            </label>
+            <label class="switch-row">
+              <span>Show footprint &amp; reach debug</span>
+              <input type="checkbox" class="switch-input" id="toggleDebugZones" />
+            </label>
+            <label class="switch-row">
+              <span>Require person walk-away before alert</span>
+              <input type="checkbox" class="switch-input" id="toggleWalkAway" />
+            </label>
+            <label class="switch-row">
+              <span>Low-light CLAHE boost</span>
+              <input type="checkbox" class="switch-input" id="camClaheToggle" />
+            </label>
+            <label class="switch-row">
+              <span>Loop video clip</span>
+              <input type="checkbox" class="switch-input" id="camLoopToggle" />
+            </label>
+          </div>
+
+          <details class="advanced-disclosure">
+            <summary>Advanced reach &amp; release geometry</summary>
+            <div class="advanced-body">
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="sliderHandLink">Hand-link reach (× height)</label>
+                  <span class="mono" id="valHandLink">0.32</span>
+                </div>
+                <input type="range" class="range-slider" id="sliderHandLink" min="0.18" max="0.55" step="0.02" value="0.32" />
+              </div>
+
+              <div class="slider-row">
+                <div class="slider-label-row">
+                  <label for="sliderRelease">Release distance (× height)</label>
+                  <span class="mono" id="valRelease">0.24</span>
+                </div>
+                <input type="range" class="range-slider" id="sliderRelease" min="0.12" max="0.50" step="0.02" value="0.24" />
+              </div>
+
+              <div class="slider-row" id="walkAwayGroup" hidden>
+                <div class="slider-label-row">
+                  <label for="sliderWalkAway">Walk-away distance (× height)</label>
+                  <span class="mono" id="valWalkAway">0.65</span>
+                </div>
+                <input type="range" class="range-slider" id="sliderWalkAway" min="0.35" max="1.50" step="0.05" value="0.65" />
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Panel B: Session Event Ticker -->
+      <div class="inspector-body" id="inspectorPanelEvents" hidden>
+        <div class="drawer-section drawer-ticker-section">
+          <div class="drawer-head">
+            <h2>Live event ticker</h2>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <a class="inline-link" href="/#database">Database</a>
+              <a class="inline-link" href="/">JMB queue</a>
+            </div>
+          </div>
+          <div id="camTickerList" class="ticker-list">
+            <div class="ticker-empty">
+              <p class="muted">No littering alerts logged in this session yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/camera.js"></script>
+{% endblock %}

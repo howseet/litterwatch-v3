@@ -1,0 +1,45 @@
+# Virtual environments, caches & OS/IDE files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Environment & secrets
+.env
+
+# Runtime database, user uploads, captures, backups & ad-hoc reports (PDPA sensitive)
+data/litterwatch_v3.db*
+data/clips/*
+!data/clips/.gitkeep
+data/snapshots/*
+!data/snapshots/.gitkeep
+data/uploads/*
+!data/uploads/.gitkeep
+data/outbox/*
+!data/outbox/.gitkeep
+backups/
+eval_report.json
+eval_report.md
+eval_*.json
+eval_*.md
+
+# Track core lightweight Edge Lite weights (~11 MB total) + tiny Open Vocab text-embedding cache (~28 KB)
+models/*.pt
+!models/yolo11n.pt
+!models/yolo11n-pose.pt
+!models/yoloe_text_pe_default.pt
+*.ts
+models/*.ts
+models/*.onnx
+models/*_ncnn_model/
+datasets/
+runs/

@@ -1,0 +1,572 @@
+{% extends "base.html" %}
+{% block theme %}daylight{% endblock %}
+{% block theme_color %}#F6F6F3{% endblock %}
+{% block title %}LitterWatch V3 — Desa Mentari JMB Operations &amp; Database{% endblock %}
+{% block head_extra %}
+<link rel="stylesheet" href="/static/css/dashboard.css" />
+{% endblock %}
+
+{% block body %}
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="brand-link" href="/" aria-label="LitterWatch V3 home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M5 9V6.5C5 5.67 5.67 5 6.5 5H9M15 5H17.5C18.33 5 19 5.67 19 6.5V9M19 15V17.5C19 18.33 18.33 19 17.5 19H15M9 19H6.5C5.67 19 5 18.33 5 17.5V15" stroke="currentColor" stroke-width="1.85" stroke-linecap="round"/>
+            <circle cx="12" cy="12" r="2.5" stroke="currentColor" stroke-width="1.85"/>
+          </svg>
+        </span>
+        <span class="brand-name">LitterWatch</span>
+        <span class="brand-tag mono">V3</span>
+      </a>
+      <span class="divider-v" aria-hidden="true"></span>
+      <span class="location-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="12" cy="11" r="2" stroke="currentColor" stroke-width="1.75"/>
+        </svg>
+        <span id="hdrLocation">{{ location_name }}</span>
+      </span>
+    </div>
+
+    <nav class="nav-tabs" aria-label="Dashboard sections">
+      <button type="button" class="nav-tab is-active" data-tab="queue" aria-pressed="true">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="4" y="4" width="16" height="16" rx="2" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M8 10h8M8 14h5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+        <span>Review queue</span>
+        <span class="nav-count mono" id="navPendingCount" hidden>0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="live" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M16 10l5-3v10l-5-3v-4Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+        </svg>
+        <span>Live monitor</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="database" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M5 6v6c0 1.66 3.13 3 7 3s7-1.34 7-3V6" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M5 12v6c0 1.66 3.13 3 7 3s7-1.34 7-3v-6" stroke="currentColor" stroke-width="1.75"/>
+        </svg>
+        <span>Database</span>
+        <span class="nav-count nav-count-neutral mono" id="navDbCount">0</span>
+      </button>
+      <button type="button" class="nav-tab" data-tab="stats" aria-pressed="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 19h16M7 16V10M12 16V6M17 16v-4" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+        <span>Weekly stats</span>
+      </button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button type="button" class="status-pill" id="hdrStatusPill" aria-live="polite" title="Jump to Live monitor">
+        <span class="status-dot" id="hdrDot" data-state="idle"></span>
+        <span class="status-text" id="hdrPipelineText">Standby</span>
+        <span class="status-sep" aria-hidden="true">·</span>
+        <span class="status-fps mono" id="hdrFpsText">0.0 FPS</span>
+      </button>
+      <a class="btn btn-secondary btn-sm" href="/camera">
+        <span>Camera studio</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="mainContent" class="shell">
+  <!-- TAB 1: REVIEW QUEUE -->
+  <section id="tab-queue" class="tab-panel is-active" aria-label="Incident review queue">
+    <div class="page-head">
+      <div>
+        <h1>Incident review queue</h1>
+        <p class="page-sub">Human-in-the-loop verification for person-originated littering alerts prior to JMB RM200 enforcement.</p>
+      </div>
+      <div class="page-head-actions">
+        <span class="badge badge-neutral" id="alertModeBadge">Alerts: Dry-run</span>
+        <span class="badge badge-neutral">PDPA {{ retention_days }}-day auto-purge</span>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnJumpToDb">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6" stroke="currentColor" stroke-width="1.75"/>
+          </svg>
+          <span>Manage database</span>
+        </button>
+        <a class="btn btn-secondary btn-sm" href="/api/incidents/export.csv">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Export CSV</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="stat-strip" role="region" aria-label="Incident summary counts">
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-neutral" aria-hidden="true"></span>
+          <span class="stat-label">Total logged</span>
+        </div>
+        <span class="stat-value mono" id="statTotal">0</span>
+        <span class="stat-sub" id="statTotalSub">Tracked across active pilot</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-warn" aria-hidden="true"></span>
+          <span class="stat-label">Pending review</span>
+        </div>
+        <span class="stat-value stat-warn mono" id="statPending">0</span>
+        <span class="stat-sub" id="statPendingSub">Awaiting JMB verification</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-ok" aria-hidden="true"></span>
+          <span class="stat-label">Confirmed (RM200)</span>
+        </div>
+        <span class="stat-value stat-ok mono" id="statConfirmed">0</span>
+        <span class="stat-sub" id="statConfirmedSub">RM 0 enforcement total</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-danger" aria-hidden="true"></span>
+          <span class="stat-label">False alarms</span>
+        </div>
+        <span class="stat-value stat-danger mono" id="statFalse">0</span>
+        <span class="stat-sub" id="statFalseSub">No reviewed alerts yet</span>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="segmented" role="group" aria-label="Filter incidents by status">
+        <button type="button" class="seg-btn is-active" data-status="all">All <span class="seg-count mono" id="cntAll">0</span></button>
+        <button type="button" class="seg-btn" data-status="pending">Pending <span class="seg-count mono" id="cntPending">0</span></button>
+        <button type="button" class="seg-btn" data-status="confirmed">Confirmed <span class="seg-count mono" id="cntConfirmed">0</span></button>
+        <button type="button" class="seg-btn" data-status="false_alarm">False alarms <span class="seg-count mono" id="cntFalse">0</span></button>
+      </div>
+      <div class="toolbar-right">
+        <div class="search-field">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="queueSearchInput" class="input-control search-input" placeholder="Search #ID, item, location, or note..." aria-label="Search incidents" />
+        </div>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshQueue">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Refresh</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="incidentList" class="incident-list">
+      <div class="skeleton-card" aria-hidden="true"></div>
+      <div class="skeleton-card" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: LIVE MONITOR & INLINE SENSING FRAME -->
+  <section id="tab-live" class="tab-panel" aria-label="Live monitor and sensing frame">
+    <div class="page-head">
+      <div>
+        <h1>Live monitor &amp; sensing frame</h1>
+        <p class="page-sub">Adjust the floor sensing polygon directly over the camera feed or load test clips. Changes sync live with Camera Studio.</p>
+      </div>
+      <div class="page-head-actions">
+        <a class="btn btn-secondary btn-sm" href="/camera">
+          <span>Open Camera Studio</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 17L17 7M17 7H9M17 7V15" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="control-bar">
+      <div class="control-group control-source-group">
+        <label class="field-label-inline" for="cameraSelect">Source</label>
+        <select id="cameraSelect" class="input-control source-select"></select>
+        <button type="button" class="btn btn-secondary btn-sm btn-icon" id="btnRefreshCameras" title="Rescan connected cameras" aria-label="Rescan connected cameras">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <input type="text" id="sourceInput" class="input-control" placeholder="data/uploads/clip.mp4" hidden />
+        <label class="upload-btn btn btn-secondary btn-sm" title="Upload a local video file for testing">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 16V4m0 0l-4 4m4-4l4 4M4 18h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Upload clip</span>
+          <input type="file" id="dashVideoUpload" accept=".mp4,.mov,.avi,.mkv,.webm" hidden />
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label class="switch-row-inline">
+          <input type="checkbox" class="switch-input" id="claheToggle" />
+          <span>Low-light boost</span>
+        </label>
+        <label class="switch-row-inline">
+          <input type="checkbox" class="switch-input" id="loopToggle" />
+          <span>Loop clip</span>
+        </label>
+        <span class="divider-v" aria-hidden="true"></span>
+        <button type="button" class="btn btn-primary btn-sm" id="btnStartMonitor">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M7 5l12 7-12 7V5Z" fill="currentColor"/>
+          </svg>
+          <span>Start monitor</span>
+        </button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRecalibrate" disabled>Recalibrate</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="btnStopMonitor" disabled>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="6" y="6" width="12" height="12" rx="1.5" fill="currentColor"/>
+          </svg>
+          <span>Stop</span>
+        </button>
+      </div>
+    </div>
+
+    <p id="liveErrorBanner" class="inline-alert" role="alert" hidden></p>
+
+    <div class="live-stage-panel">
+      <div class="stage-header">
+        <div class="stage-meta">
+          <span class="stage-title">Camera viewport</span>
+          <span class="badge badge-neutral mono" id="liveModelSummary">Pose + Edge Lite · cpu</span>
+        </div>
+        <div class="stage-zone-actions" id="dashZoneControls">
+          <button type="button" class="btn btn-secondary btn-sm" id="dashEditFrameBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M5 7h14l-2 10H7L5 7Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+              <circle cx="5" cy="7" r="2" fill="currentColor"/>
+              <circle cx="19" cy="7" r="2" fill="currentColor"/>
+              <circle cx="17" cy="17" r="2" fill="currentColor"/>
+              <circle cx="7" cy="17" r="2" fill="currentColor"/>
+            </svg>
+            <span>Edit sensing frame</span>
+          </button>
+          <div class="zone-edit-bar" id="dashZoneEditBar" hidden>
+            <span class="badge badge-confirmed mono" id="dashPointCount">8 corners</span>
+            <span class="edit-hint">Drag corners · Click edge + to add · Right-click corner to delete</span>
+            <button type="button" class="btn btn-secondary btn-sm" id="dashRedrawBtn">Redraw</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dashUndoBtn">Undo</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="dashResetBtn">Reset</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="dashCancelZoneBtn">Cancel</button>
+            <button type="button" class="btn btn-primary btn-sm" id="dashApplyZoneBtn">Apply frame</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="video-stage" id="dashVideoStage">
+        <div class="video-frame-wrap" id="dashFrameWrap">
+          <img id="dashFeedImg" class="live-feed-img" src="/api/stream/snapshot" alt="Live camera monitoring feed" />
+          <div class="stage-standby" id="dashStandbyOverlay">
+            <div class="stage-standby-card">
+              <span class="standby-emblem" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                  <rect x="3" y="6" width="13" height="12" rx="2" stroke="currentColor" stroke-width="1.75"/>
+                  <path d="M16 10l5-3v10l-5-3v-4Z" stroke="currentColor" stroke-width="1.75" stroke-linejoin="round"/>
+                </svg>
+              </span>
+              <h2 class="standby-title">Camera standby</h2>
+              <p class="standby-sub" id="dashStandbySource">Selected source ready — start live monitor or click Edit sensing frame.</p>
+              <button type="button" class="btn btn-primary btn-sm" id="dashStandbyStartBtn">Start live monitor</button>
+            </div>
+          </div>
+          <svg id="dashZoneSvg" class="zone-overlay" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Sensing frame polygon overlay"></svg>
+        </div>
+      </div>
+
+      <div class="stage-footer">
+        <div class="legend-row">
+          <span class="legend-item"><i class="swatch sw-person"></i>Person &amp; wrists</span>
+          <span class="legend-item"><i class="swatch sw-held"></i>Held item</span>
+          <span class="legend-item"><i class="swatch sw-timer"></i>Dropped stationary timer</span>
+          <span class="legend-item"><i class="swatch sw-litter"></i>Littered alert</span>
+          <span class="legend-item"><i class="swatch sw-zone"></i>Sensing frame</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: DATABASE MANAGER -->
+  <section id="tab-database" class="tab-panel" aria-label="Database manager">
+    <div class="page-head">
+      <div>
+        <h1>Database manager</h1>
+        <p class="page-sub">Inspect, edit, export, or delete any logged database record. Deleting incidents optionally cleans up their video clips and snapshots on disk.</p>
+      </div>
+      <div class="page-head-actions">
+        <a class="btn btn-secondary btn-sm" id="btnDownloadBackup" href="/api/database/backup.db">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <ellipse cx="12" cy="6" rx="7" ry="3" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M5 6v12c0 1.66 3.13 3 7 3s7-1.34 7-3V6" stroke="currentColor" stroke-width="1.75"/>
+          </svg>
+          <span>Download .db backup</span>
+        </a>
+        <a class="btn btn-secondary btn-sm" href="/api/incidents/export.csv">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Export CSV</span>
+        </a>
+        <a class="btn btn-secondary btn-sm" href="/api/incidents/export.json">
+          <span>Export JSON</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="db-location-panel" role="region" aria-label="Database file location and storage">
+      <div class="db-loc-left">
+        <span class="db-loc-label">Database path</span>
+        <code class="db-path-code mono" id="dbFilePath">data/litterwatch_v3.db</code>
+        <button type="button" class="btn btn-secondary btn-xs" id="btnCopyDbPath">Copy path</button>
+      </div>
+      <div class="db-loc-right">
+        <span class="badge badge-neutral mono" id="dbSizeBadge">SQLite · 0 B</span>
+        <span class="badge badge-neutral mono" id="dbMediaCountBadge">0 clips · 0 snapshots</span>
+      </div>
+    </div>
+
+    <div class="toolbar db-toolbar">
+      <div class="segmented" role="group" aria-label="Database table selector">
+        <button type="button" class="seg-btn is-active" data-db-table="incidents">Incidents <span class="seg-count mono" id="dbTabIncCount">0</span></button>
+        <button type="button" class="seg-btn" data-db-table="outbox">Alert outbox <span class="seg-count mono" id="dbTabOutboxCount">0</span></button>
+      </div>
+
+      <div class="toolbar-right">
+        <div class="search-field">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.75"/>
+            <path d="M20 20l-3.5-3.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+          </svg>
+          <input type="search" id="dbSearchInput" class="input-control search-input" placeholder="Filter #ID, item, location, note..." aria-label="Filter database rows" />
+        </div>
+        <select id="dbStatusFilter" class="input-control db-status-select" aria-label="Filter database rows by status">
+          <option value="all">All statuses</option>
+          <option value="pending">Pending</option>
+          <option value="confirmed">Confirmed</option>
+          <option value="false_alarm">False alarms</option>
+        </select>
+        <label class="switch-row-inline" title="Also remove .mp4 clip and .jpg snapshot files from disk when deleting records">
+          <input type="checkbox" class="switch-input" id="dbDeleteMediaToggle" checked />
+          <span>Delete media files</span>
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshDb">Refresh</button>
+        <button type="button" class="btn btn-danger-soft btn-sm" id="btnOpenClearBar">Clear records...</button>
+      </div>
+    </div>
+
+    <!-- Contextual Bulk Action Bar -->
+    <div class="db-bulk-bar" id="dbBulkBar" hidden>
+      <div class="db-bulk-left">
+        <span class="badge badge-info mono" id="dbSelectedCount">0 selected</span>
+        <span class="muted">Batch update or delete selected rows:</span>
+      </div>
+      <div class="db-bulk-actions">
+        <button type="button" class="btn btn-secondary btn-xs" data-bulk-status="pending">Set Pending</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-bulk-status="confirmed">Set Confirmed</button>
+        <button type="button" class="btn btn-secondary btn-xs" data-bulk-status="false_alarm">Set False alarm</button>
+        <button type="button" class="btn btn-danger btn-xs" id="btnBulkDelete">Delete selected</button>
+        <span class="inline-confirm-group" id="dbBulkConfirmWrap" hidden>
+          <span class="confirm-prompt">Permanently delete?</span>
+          <button type="button" class="btn btn-danger btn-xs" id="btnConfirmBulkDelete">Yes, delete</button>
+          <button type="button" class="btn btn-ghost btn-xs" id="btnCancelBulkDelete">Cancel</button>
+        </span>
+        <button type="button" class="btn btn-ghost btn-xs" id="btnClearSelection">Clear selection</button>
+      </div>
+    </div>
+
+    <!-- Clear Table Confirmation Banner -->
+    <div class="db-clear-bar" id="dbClearBar" hidden>
+      <div class="db-clear-copy">
+        <strong>Clear database records</strong>
+        <span class="muted">Choose which records to permanently delete from the database.</span>
+      </div>
+      <div class="db-clear-actions">
+        <select id="dbClearScope" class="input-control" aria-label="Scope of records to clear">
+          <option value="all">All incidents</option>
+          <option value="false_alarm">False alarms only</option>
+          <option value="pending">Pending incidents only</option>
+          <option value="confirmed">Confirmed incidents only</option>
+          <option value="outbox">Alert outbox log only</option>
+        </select>
+        <button type="button" class="btn btn-danger btn-sm" id="btnConfirmClearDb">Confirm clear</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btnCancelClearDb">Cancel</button>
+      </div>
+    </div>
+
+    <!-- Incidents Spreadsheet Grid -->
+    <div class="panel db-table-panel" id="dbIncidentsPanel">
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead>
+            <tr>
+              <th class="col-check"><input type="checkbox" id="dbSelectAll" aria-label="Select all visible incidents" /></th>
+              <th>ID</th>
+              <th>Preview</th>
+              <th>Captured</th>
+              <th>Item label</th>
+              <th>Conf</th>
+              <th>Location</th>
+              <th>Status</th>
+              <th>Reviewer note</th>
+              <th>Media</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dbIncidentsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Outbox Grid -->
+    <div class="panel db-table-panel" id="dbOutboxPanel" hidden>
+      <div class="table-wrap">
+        <table class="db-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Incident</th>
+              <th>Recipient</th>
+              <th>Subject</th>
+              <th>Status</th>
+              <th>Attempts</th>
+              <th>Created</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="dbOutboxBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 4: WEEKLY STATS & SYSTEM -->
+  <section id="tab-stats" class="tab-panel" aria-label="Weekly statistics and PDPA governance">
+    <div class="page-head">
+      <div>
+        <h1>Weekly analytics &amp; PDPA maintenance</h1>
+        <p class="page-sub">ISO-week incident breakdown for pilot evaluation alongside privacy retention controls and email outbox status.</p>
+      </div>
+      <div class="page-head-actions">
+        <a class="btn btn-primary btn-sm" href="/api/incidents/export.csv">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 4v12m0 0l-4-4m4 4l4-4M4 18h16" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Download CSV report</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="stat-strip stat-strip-3" role="region" aria-label="Pilot verification summary">
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-neutral" aria-hidden="true"></span>
+          <span class="stat-label">Reviewed decisions</span>
+        </div>
+        <span class="stat-value mono" id="statsReviewedCount">0</span>
+        <span class="stat-sub">Confirmed + false alarms</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-ok" aria-hidden="true"></span>
+          <span class="stat-label">Detection precision</span>
+        </div>
+        <span class="stat-value stat-ok mono" id="statsPrecisionRate">—</span>
+        <span class="stat-sub">Confirmed share of reviewed alerts</span>
+      </div>
+      <div class="stat-cell">
+        <div class="stat-label-row">
+          <span class="stat-dot dot-neutral" aria-hidden="true"></span>
+          <span class="stat-label">PDPA retention window</span>
+        </div>
+        <span class="stat-value mono">{{ retention_days }} days</span>
+        <span class="stat-sub">RAM ring buffer · automatic purge</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>Weekly incident breakdown</h2>
+        <div class="legend-row">
+          <span class="legend-item"><i class="swatch" style="background:#16A34A"></i>Confirmed</span>
+          <span class="legend-item"><i class="swatch" style="background:#D97706"></i>Pending</span>
+          <span class="legend-item"><i class="swatch" style="background:#DC2626"></i>False alarm</span>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>ISO week</th>
+              <th>Total</th>
+              <th>Confirmed</th>
+              <th>False alarm</th>
+              <th>Pending</th>
+              <th>Distribution</th>
+            </tr>
+          </thead>
+          <tbody id="weeklyTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="two-col-grid">
+      <div class="panel">
+        <div class="panel-head">
+          <h2>PDPA 2010 media retention</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRunPurge">Run purge now</button>
+        </div>
+        <div class="policy-kv-list">
+          <div class="policy-kv-row">
+            <span class="policy-key">Video buffer</span>
+            <span class="policy-val">RAM-only ring buffer (6 s pre + 4 s post)</span>
+          </div>
+          <div class="policy-kv-row">
+            <span class="policy-key">Auto-expiry</span>
+            <span class="policy-val mono">{{ retention_days }} days post-capture</span>
+          </div>
+          <div class="policy-kv-row">
+            <span class="policy-key">Storage backend</span>
+            <span class="policy-val mono" id="statsDbBackend">sqlite</span>
+          </div>
+        </div>
+        <p id="purgeResult" class="purge-feedback mono muted" hidden></p>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head">
+          <h2>Alert outbox log</h2>
+          <button type="button" class="btn btn-secondary btn-sm" id="btnRefreshOutbox">Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Incident</th>
+                <th>Recipient</th>
+                <th>Status</th>
+                <th>Attempts</th>
+              </tr>
+            </thead>
+            <tbody id="outboxBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/dashboard.js"></script>
+{% endblock %}
