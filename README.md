@@ -4,13 +4,16 @@
 
 LitterWatch V3 runs on a single zero-build FastAPI backend serving synchronized web views alongside a lightweight **person-originated hold-to-drop** vision pipeline engineered to run on standard laptops (`Windows` / `macOS` / `Linux`) and edge hardware (`Raspberry Pi 4 / 5`).
 
+![LitterWatch V3 Camera Studio running live YOLO11n-Pose hold-to-drop detection](docs/screenshots/camera-studio-live.png)
+*Camera Studio (`/camera`) running live YOLO11n-Pose wrist tracking, calibrated floor sensing polygon (excluding the wall-mounted fire hydrant), real-time `LITTERED: handbag` alert, and live calibration controls.*
+
 ---
 
 ## Core Capabilities
 
 - **Person-Originated Hold-to-Drop Vision (`yolo11n-pose` + `yolo11n` + Footprint Patch Tracker):**
   - Requires dropped items to originate near a tracked person's wrists/body or land inside a person's recent floor footprint, then stay stationary inside the calibrated floor zone.
-  - Permanent background fixtures (e.g., wall-mounted fire extinguishers) and lighting flicker/shadows are ignored (`0%` false alarm rate across the 12-clip evaluation suite).
+  - Helps filter out permanent background fixtures (e.g., wall-mounted fire extinguishers) and minor lighting shifts; because real-world corridors still produce occasional false alerts under varying lighting and crowd traffic, every flagged event goes through **human-in-the-loop JMB verification** (no automatic fines).
 - **Unified Web Platform (Zero Node.js Build Step):**
   - **Review Queue (`/`):** 10-second H.264 clip / Annotated / Raw evidence switcher, RM200 JMB verification workflow, notes, quick delete, and search/filtering.
   - **Live Monitor (`/#live`) & Camera Studio (`/camera`):** Real-time MJPEG stream, **direct-on-video polygon sensing frame editor** (`E`), live tuning sliders & debug footprint overlay (`D`), Session Events ticker, and distraction-free **Clean Presentation Mode** (`P`).
@@ -147,6 +150,9 @@ Stop the server anytime with `Ctrl + C`.
    - **Remove corner:** Right-click (or `Shift + Click`) a handle (minimum 3 corners).
    - **Draw from scratch:** Click **Redraw**, click floor corners directly on video, then click **Apply frame** to save to `config.yaml` and sync across tabs.
 
+![Direct-on-video floor sensing polygon editor in Camera Studio](docs/screenshots/camera-studio-zone-editor.png)
+*Pressing `E` (`Edit frame`) overlays draggable numbered vertices and `+` edge midpoints directly on the live feed so you can trace the exact corridor floor and exclude nearby fixtures.*
+
 ### 2. Tune Vision Settings & Run Live Demos (`/camera`)
 - Press **`D`** to toggle the right **Inspector Drawer**.
 - Under **Calibration**:
@@ -160,6 +166,16 @@ Stop the server anytime with `Ctrl + C`.
 1. Open `http://127.0.0.1:8000/` (alerts update automatically in real time via SSE).
 2. Switch between **10s clip**, **Annotated**, and **Raw** views on any card.
 3. Add an optional JMB note (e.g., unit number or action taken) and click **Confirm (RM200)** or **False alarm**, or click **Delete -> Confirm** right on the card.
+
+![JMB Incident Review Queue in Swiss Daylight mode](docs/screenshots/jmb-review-queue.png)
+*JMB Incident Review Queue (`/`) showing live status telemetry, summary counters, annotated detection snapshot (`#14`), inline 10-second H.264 video playback (`#13`), and one-click `Confirm (RM200)` / `False alarm` verification.*
+
+### 4. Track Weekly Analytics & PDPA 2010 Maintenance (`/#stats`)
+1. Open **`http://127.0.0.1:8000/#stats`** (or click the **Weekly stats** tab) to inspect ISO-week incident counts across the pilot period and download CSV reports.
+2. Verify PDPA 2010 retention status (**RAM-only ring buffer** for `6 s` pre + `4 s` post clips, **14-day automatic media expiry**), trigger a manual purge via **Run purge now**, and inspect the SMTP/dry-run **Alert outbox log**.
+
+![Weekly analytics and PDPA 2010 media retention panel](docs/screenshots/weekly-stats-pdpa.png)
+*Weekly Analytics & PDPA Maintenance (`/#stats`) tracking ISO-week distributions alongside the 14-day automatic media expiry controls and alert outbox log.*
 
 ---
 
@@ -180,6 +196,9 @@ LitterWatch V3 uses a zero-setup local **SQLite** database (`WAL` journal mode, 
 ### Method 1 (Recommended): Built-In Web Database Manager (`/#database`)
 
 Open **`http://127.0.0.1:8000/#database`** (or click the **Database** tab):
+
+![Built-in Web Database Manager showing live SQLite incident records](docs/screenshots/database-manager.png)
+*Web Database Manager (`/#database`) displaying the live SQLite WAL path and storage usage, inline editable incident fields, `Clip + Snap` media badges, optional disk cleanup toggle, and hot `.db` / CSV / JSON exports.*
 
 - **Locate File:** Top strip displays the exact resolved `.db` path on your machine with a **Copy path** button, live database size, and media file count.
 - **View & Filter:** Switch between **`Incidents`** and **`Alert outbox`**, search by `#ID`, item, location, or note, or filter by status.
@@ -345,6 +364,8 @@ For multi-staff deployments with TLS encryption:
 │   └── yoloe_text_pe_default.pt # Cached default Open Vocab text prompt embeddings (28 KB)
 ├── data/
 │   └── test_clips/              # 12 benchmark clips (7 generated + 5 real CCTV) & manifest
+├── docs/
+│   └── screenshots/             # Real LitterWatch V3 UI screenshots embedded in README.md
 ├── scripts/
 │   ├── run_v3.py                # Server, CLI monitor, --check preflight, & --list-cameras
 │   ├── manage_db.py             # CLI DB inspector, editor, deleter, backup, & exporter
