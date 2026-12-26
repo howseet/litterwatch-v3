@@ -1,10 +1,10 @@
-# LitterWatch V3
+# LitterWatch
 
 **Edge-portable, privacy-preserving littering detection, human-in-the-loop JMB review, and built-in database platform** built for the **Desa Mentari Community Service Project** (Sunway University MPU — FET Tutorial 6 Group 2).
 
-LitterWatch V3 runs on a single zero-build FastAPI backend serving synchronized web views alongside a lightweight **person-originated hold-to-drop** vision pipeline engineered to run on standard laptops (`Windows` / `macOS` / `Linux`) and edge hardware (`Raspberry Pi 4 / 5`).
+LitterWatch runs on a single zero-build FastAPI backend serving synchronized web views alongside a lightweight **person-originated hold-to-drop** vision pipeline engineered to run on standard laptops (`Windows` / `macOS` / `Linux`) and edge hardware (`Raspberry Pi 4 / 5`).
 
-![LitterWatch V3 Camera Studio running live YOLO11n-Pose hold-to-drop detection](docs/screenshots/camera-studio-live.png)
+![LitterWatch Camera Studio running live YOLO11n-Pose hold-to-drop detection](docs/screenshots/camera-studio-live.png)
 *Camera Studio (`/camera`) running live YOLO11n-Pose wrist tracking, calibrated floor sensing polygon (excluding the wall-mounted fire hydrant), real-time `LITTERED: handbag` alert, and live calibration controls.*
 
 ---
@@ -45,8 +45,8 @@ Choose the commands for your operating system (use **Command Prompt / PowerShell
 > PowerShell often blocks `.ps1` virtualenv activation scripts via `ExecutionPolicy`. Calling `.\.venv\Scripts\python.exe` directly avoids that completely.
 
 ```powershell
-git clone https://github.com/howseet/litterwatch-v3.git litterwatch-v3
-cd litterwatch-v3
+git clone https://github.com/howseet/litterwatch-v3.git litterwatch
+cd litterwatch
 
 python -m venv .venv
 & ".\.venv\Scripts\python.exe" -m pip install --upgrade pip
@@ -64,8 +64,8 @@ python -m venv .venv
 <summary><b>macOS / Linux / Raspberry Pi OS (64-bit)</b></summary>
 
 ```bash
-git clone https://github.com/howseet/litterwatch-v3.git litterwatch-v3
-cd litterwatch-v3
+git clone https://github.com/howseet/litterwatch-v3.git litterwatch
+cd litterwatch
 
 python3 -m venv .venv
 ./.venv/bin/pip install --upgrade pip
@@ -168,7 +168,7 @@ Stop the server anytime with `Ctrl + C`.
 3. Add an optional JMB note (e.g., unit number or action taken) and click **Confirm (RM200)** or **False alarm**, or click **Delete -> Confirm** right on the card.
 
 ![JMB Incident Review Queue in Swiss Daylight mode](docs/screenshots/jmb-review-queue.png)
-*JMB Incident Review Queue (`/`) showing live status telemetry, summary counters, annotated detection snapshot (`#14`), inline 10-second H.264 video playback (`#13`), and one-click `Confirm (RM200)` / `False alarm` verification.*
+*JMB Incident Review Queue (`/`) showing live status telemetry, summary counters, annotated detection snapshot (`#16`), inline 10-second H.264 video playback (`#15`), and one-click `Confirm (RM200)` / `False alarm` verification.*
 
 ### 4. Track Weekly Analytics & PDPA 2010 Maintenance (`/#stats`)
 1. Open **`http://127.0.0.1:8000/#stats`** (or click the **Weekly stats** tab) to inspect ISO-week incident counts across the pilot period and download CSV reports.
@@ -182,7 +182,7 @@ Stop the server anytime with `Ctrl + C`.
 ## Database Access, Editing & Deletion
 
 ### Where Database & Media Files Live
-LitterWatch V3 uses a zero-setup local **SQLite** database (`WAL` journal mode, created automatically on first run):
+LitterWatch uses a zero-setup local **SQLite** database (`WAL` journal mode, created automatically on first run):
 
 | Asset | Default Path | Contents |
 | --- | --- | --- |
@@ -274,7 +274,7 @@ Share the dashboard with JMB tablets and laptops on the same Wi-Fi/LAN:
 1. Check your host LAN IP (`ipconfig` on Windows -> e.g. `192.168.1.50`) and set `DASHBOARD_BASE_URL=http://192.168.1.50:8000` in `.env`.
 2. Open TCP port `8000` on Private networks in Windows Firewall (Administrator PowerShell):
    ```powershell
-   New-NetFirewallRule -DisplayName "LitterWatch V3" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
+   New-NetFirewallRule -DisplayName "LitterWatch" -Direction Inbound -Protocol TCP -LocalPort 8000 -Action Allow -Profile Private
    ```
 3. Launch bound to all interfaces with auto-monitoring:
    ```powershell
@@ -286,7 +286,7 @@ Share the dashboard with JMB tablets and laptops on the same Wi-Fi/LAN:
 
 ### 2. Raspberry Pi 4 / 5 Edge Appliance (24/7 Headless Service)
 
-Zero Node.js runtime + NCNN export lets LitterWatch V3 run standalone on **Raspberry Pi OS (64-bit, Bookworm)**:
+Zero Node.js runtime + NCNN export lets LitterWatch run standalone on **Raspberry Pi OS (64-bit, Bookworm)**:
 
 1. Install OS libraries (`sudo apt update && sudo apt install -y python3-venv python3-dev ffmpeg libgl1 libglib2.0-0`) and create `.venv` as shown in [Setup](#2-clone--install).
 2. Export the YOLO weights to **NCNN** for 2–3× faster ARM CPU inference:
@@ -307,15 +307,15 @@ Zero Node.js runtime + NCNN export lets LitterWatch V3 run standalone on **Raspb
 3. Install a `systemd` auto-start service at `/etc/systemd/system/litterwatch.service`:
    ```ini
    [Unit]
-   Description=LitterWatch V3 Edge Monitor & Web Dashboard
+   Description=LitterWatch Edge Monitor & Web Dashboard
    After=network-online.target
    Wants=network-online.target
 
    [Service]
    Type=simple
    User=pi
-   WorkingDirectory=/home/pi/litterwatch-v3
-   ExecStart=/home/pi/litterwatch-v3/.venv/bin/python scripts/run_v3.py --serve --autostart --host 0.0.0.0 --port 8000
+   WorkingDirectory=/home/pi/litterwatch
+   ExecStart=/home/pi/litterwatch/.venv/bin/python scripts/run_v3.py --serve --autostart --host 0.0.0.0 --port 8000
    Restart=on-failure
    RestartSec=5
 
@@ -365,7 +365,7 @@ For multi-staff deployments with TLS encryption:
 ├── data/
 │   └── test_clips/              # 12 benchmark clips (7 generated + 5 real CCTV) & manifest
 ├── docs/
-│   └── screenshots/             # Real LitterWatch V3 UI screenshots embedded in README.md
+│   └── screenshots/             # Real LitterWatch UI screenshots embedded in README.md
 ├── scripts/
 │   ├── run_v3.py                # Server, CLI monitor, --check preflight, & --list-cameras
 │   ├── manage_db.py             # CLI DB inspector, editor, deleter, backup, & exporter

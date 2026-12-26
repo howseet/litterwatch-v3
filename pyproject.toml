@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "litterwatch_v3"
 version = "0.3.0"
-description = "LitterWatch V3 - Edge-portable pose-guided hold-to-drop littering detection with synced JMB dashboard and camera studio"
+description = "LitterWatch - Edge-portable pose-guided hold-to-drop littering detection with synced JMB dashboard and camera studio"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [

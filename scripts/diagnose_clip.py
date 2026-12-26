@@ -134,7 +134,7 @@ def diagnose_video(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Diagnose LitterWatch V3 detection timeline on a clip.")
+    parser = argparse.ArgumentParser(description="Diagnose LitterWatch detection timeline on a clip.")
     parser.add_argument("video", help="Path to video clip")
     parser.add_argument("--config", default=None)
     parser.add_argument("--zone", default=None, help="JSON polygon override")

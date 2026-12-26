@@ -1,4 +1,4 @@
-"""CLI utility for inspecting, editing, backing up, exporting, and deleting LitterWatch V3 database records."""
+"""CLI utility for inspecting, editing, backing up, exporting, and deleting LitterWatch database records."""
 
 from __future__ import annotations
 
@@ -28,7 +28,7 @@ from litterwatch_v3.web.app import serialize_incident  # noqa: E402
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Inspect, edit, export, backup, or delete records in the LitterWatch V3 database."
+        description="Inspect, edit, export, backup, or delete records in the LitterWatch database."
     )
     parser.add_argument("--config", type=str, default=None, help="Optional path to config.yaml")
     sub = parser.add_subparsers(dest="command", required=True)

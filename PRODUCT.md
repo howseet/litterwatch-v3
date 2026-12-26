@@ -1,7 +1,7 @@
-# LitterWatch V3 — Product Brief
+# LitterWatch — Product Brief
 
 ## Purpose
-LitterWatch V3 is an edge-portable, privacy-preserving littering monitoring, database management, and JMB review system built for the Desa Mentari Community Service project (Sunway University MPU, FET Tutorial 6 Group 2). It runs on standard laptops for classroom/community demos and exports cleanly to lightweight edge computers such as Raspberry Pi 4/5.
+LitterWatch is an edge-portable, privacy-preserving littering monitoring, database management, and JMB review system built for the Desa Mentari Community Service project (Sunway University MPU, FET Tutorial 6 Group 2). It runs on standard laptops for classroom/community demos and exports cleanly to lightweight edge computers such as Raspberry Pi 4/5.
 
 ## Surfaces & Modes
 All surfaces run on one unified FastAPI backend and stay synchronized in real time over Server-Sent Events (`/api/events`).
@@ -19,4 +19,4 @@ Strict **person-originated hold-to-drop** detection: an item can only trigger a 
 ## Constraints
 - Zero Node.js/build-step runtime dependency; served directly by FastAPI static assets.
 - PDPA 2010 privacy by design: RAM-only pre/post-roll ring buffer, 14-day automatic media expiry, and media-synced record deletion.
-- Self-contained V3 repository with zero runtime dependency on earlier LitterWatch V1/V2 prototypes.
+- Self-contained repository with zero external runtime service dependencies.

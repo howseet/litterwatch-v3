@@ -1,4 +1,4 @@
-"""Generate photorealistic 720p H.264 test clips for LitterWatch V3 end-to-end verification."""
+"""Generate photorealistic 720p H.264 test clips for LitterWatch end-to-end verification."""
 
 from __future__ import annotations
 
@@ -362,7 +362,7 @@ def generate_all(out_dir: Path = OUT_DIR) -> list[Path]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Generate photorealistic test clips for LitterWatch V3.")
+    parser = argparse.ArgumentParser(description="Generate photorealistic test clips for LitterWatch.")
     parser.add_argument("--out-dir", type=Path, default=OUT_DIR)
     args = parser.parse_args()
     paths = generate_all(args.out_dir)

@@ -1,4 +1,4 @@
-"""Export LitterWatch V3 YOLO11n + YOLO11n-Pose models to ONNX or NCNN for Raspberry Pi deployment."""
+"""Export LitterWatch YOLO11n + YOLO11n-Pose models to ONNX or NCNN for Raspberry Pi deployment."""
 
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ from litterwatch_v3.config import load_config  # noqa: E402
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        description="Export LitterWatch V3 models to ONNX or NCNN for lightweight edge hardware (Raspberry Pi 4/5)."
+        description="Export LitterWatch models to ONNX or NCNN for lightweight edge hardware (Raspberry Pi 4/5)."
     )
     parser.add_argument("--config", default=None, help="Path to config.yaml")
     parser.add_argument(

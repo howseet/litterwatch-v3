@@ -1,4 +1,4 @@
-"""Configuration schema, YAML loading/saving, and .env overrides for LitterWatch V3."""
+"""Configuration schema, YAML loading/saving, and .env overrides for LitterWatch."""
 
 from __future__ import annotations
 

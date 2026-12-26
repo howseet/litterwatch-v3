@@ -51,7 +51,7 @@ class AlertService:
         ts_str = incident.created_at.strftime("%Y-%m-%d %H:%M:%S UTC")
         review_link = f"{self.config.dashboard_base_url.rstrip('/')}/#incident-{incident.id}"
         subject = (
-            f"[LitterWatch V3] Suspected Littering at {incident.location_name}: "
+            f"[LitterWatch] Suspected Littering at {incident.location_name}: "
             f"{incident.item_label}"
         )
         reason_label = format_trigger_reason(incident.trigger_reason)
@@ -78,7 +78,7 @@ class AlertService:
 </body>
 </html>"""
         text_body = (
-            f"LitterWatch V3 Incident Alert #{incident.id}\n"
+            f"LitterWatch Incident Alert #{incident.id}\n"
             f"Location: {incident.location_name}\n"
             f"Item: {incident.item_label} ({incident.confidence:.0%})\n"
             f"Rule: {reason_label}\n"

@@ -1,4 +1,4 @@
-# LitterWatch V3 — Design System (`DESIGN.md`)
+# LitterWatch — Design System (`DESIGN.md`)
 
 ## Visual Mode & Architecture
 - **Mode:** Impeccable **Operate Mode** (precision, clarity, zero decorative slop).

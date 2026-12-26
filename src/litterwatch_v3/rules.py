@@ -1,4 +1,4 @@
-"""Strict person-originated hold-to-drop littering state machine for LitterWatch V3."""
+"""Strict person-originated hold-to-drop littering state machine for LitterWatch."""
 
 from __future__ import annotations
 
